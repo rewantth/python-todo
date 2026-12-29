@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}To-do list{% endblock %}
+
+{% macro post_button(action, label, style="") %}
+<form method="POST" action="{{ action }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="{{ style }}">{{ label }}</button>
+</form>
+{% endmacro %}
+
+{% macro item(todo) %}
+<li>
+    <span class="text">
+        {% if todo.complete %}<s>{{ todo.text }}</s>{% else %}{{ todo.text }}{% endif %}
+        <span class="details">
+            {% if todo.priority != "normal" %}<span class="priority-{{ todo.priority }}">{{ todo.priority }} priority</span>{% endif %}
+            {% if todo.due %}<span class="{{ 'overdue' if todo.is_overdue() }}">due {{ todo.due.isoformat() }}{{ " (overdue)" if todo.is_overdue() }}</span>{% endif %}
+            {% for tag in todo.tags %}<a href="{{ url_for('index', tag=tag) }}">#{{ tag }}</a>{% endfor %}
+        </span>
+    </span>
+    <span class="actions">
+        {% if not todo.complete %}
+            <a href="{{ url_for('edit', todo_id=todo.id, **filters) }}">Edit</a>
+            {{ post_button(url_for('complete', todo_id=todo.id, **filters), "Done") }}
+        {% endif %}
+        {{ post_button(url_for('delete', todo_id=todo.id, **filters), "Delete", "secondary") }}
+    </span>
+</li>
+{% endmacro %}
+
+{% block content %}
+<h1>Your to-do list</h1>
+
+<form method="POST" action="{{ url_for('add', **filters) }}" class="wrap">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="text" name="todoitem" class="full" placeholder="New to-do" aria-label="New to-do" maxlength="500" required>
+    <label>Due <input type="date" name="due"></label>
+    <label>Priority
+        <select name="priority">
+            {% for name in priorities %}
+                <option value="{{ name }}" {{ "selected" if name == "normal" }}>{{ name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <input type="text" name="tags" placeholder="Tags, e.g. home errand" aria-label="Tags">
+    <button type="submit">Add</button>
+</form>
+
+<form method="GET" action="{{ url_for('index') }}" class="wrap filters" role="search">
+    <input type="text" name="q" value="{{ filters.q }}" placeholder="Search" aria-label="Search">
+    <input type="text" name="tag" value="{{ filters.tag }}" placeholder="Tag" aria-label="Tag">
+    <label>Priority
+        <select name="priority">
+            <option value="">any</option>
+            {% for name in priorities %}
+                <option value="{{ name }}" {{ "selected" if filters.priority == name }}>{{ name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Due
+        <select name="due">
+            <option value="">any time</option>
+            {% for name in due_views %}
+                <option value="{{ name }}" {{ "selected" if filters.due == name }}>{{ name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Sort by
+        <select name="sort">
+            {% for name in sort_orders %}
+                <option value="{{ name }}" {{ "selected" if filters.sort == name }}>{{ "date added" if name == "id" else name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <button type="submit" class="secondary">Show</button>
+    {% if filters %}<a href="{{ url_for('index') }}">Reset</a>{% endif %}
+</form>
+
+<h2>Incomplete</h2>
+<ul class="todo-list">
+    {% for todo in incomplete %}{{ item(todo) }}{% else %}<li>Nothing here.</li>{% endfor %}
+</ul>
+
+<h2>Complete</h2>
+<ul class="todo-list">
+    {% for todo in complete %}{{ item(todo) }}{% else %}<li>Nothing here.</li>{% endfor %}
+</ul>
+{% if complete %}
+    {{ post_button(url_for('clear', **filters), "Clear all completed", "secondary") }}
+{% endif %}
+
+{{ post_button(url_for('logout'), "Log out", "secondary") }}
+{% endblock %}
