@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "python-todo"
+dynamic = ["version"]
+description = "A to-do list with a command line and a Flask web app"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Rewantth Babh Vadlakonda" }]
+requires-python = ">=3.10"
+dependencies = [
+    "flask>=3.0",
+    "werkzeug>=3.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+todo = "todo_app.cli:main"
+
+[tool.setuptools]
+packages = ["todo_app"]
+
+[tool.setuptools.package-data]
+todo_app = ["templates/*.html"]
+
+[tool.setuptools.dynamic]
+version = { attr = "todo_app.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = ["error"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]

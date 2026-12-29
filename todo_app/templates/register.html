@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<h1>Register</h1>
+<form method="POST" class="stacked">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="text" name="username" placeholder="Username" aria-label="Username" autocomplete="username" maxlength="64" required>
+    <input type="password" name="password" placeholder="Password (8 characters or more)" aria-label="Password" autocomplete="new-password" minlength="8" required>
+    <button type="submit">Register</button>
+</form>
+<a href="{{ url_for('login') }}">Log in</a>
+{% endblock %}
